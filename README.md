@@ -158,5 +158,11 @@ GB Car Launcher has **zero ads, zero analytics, zero accounts, and zero backgrou
 
 ## Support
 
+<p>
+  <a href="https://kulhad.co/gyanbrowser">
+    <img src="https://img.shields.io/badge/Support%20on-Kulhad-F59E0B?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support on Kulhad" />
+  </a>
+</p>
+
 - **YouTube:** Subscribe to [Gyan Browser (@gyanbrowseryt)](https://youtube.com/@gyanbrowseryt) for setup walkthroughs, headunit tests, and updates.
 - **Feedback & Bugs:** Found a bug or quirk on your headunit? Star the repo and [open an Issue](https://github.com/gyanbrowser/android-car-launcher/issues) with your **headunit model** and **Android version**.
