@@ -1,24 +1,42 @@
-<p align="center">
-  <img src="app_icon.png" alt="GB Car Launcher Icon" width="110" />
-</p>
+<div align="center">
+  <img src="app_icon.png" alt="GB Car Launcher" width="96" />
+  <h1>GB Car Launcher</h1>
+  <p><strong>A 265 KB native home screen for slow aftermarket Android car stereos. Free. No ads, no accounts.</strong></p>
 
-<h1 align="center">GB Car Launcher</h1>
+  <p>
+    <a href="https://github.com/gyanbrowser/android-car-launcher/releases/latest">
+      <img src="https://img.shields.io/badge/Download%20Latest%20APK-E5252A?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest APK" />
+    </a>
+    &nbsp;
+    <a href="#install">
+      <img src="https://img.shields.io/badge/Install%20Guide-1E293B?style=for-the-badge" alt="Install Guide" />
+    </a>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/github/v/release/gyanbrowser/android-car-launcher?style=flat-square" alt="Latest Release" />
+    <img src="https://img.shields.io/github/downloads/gyanbrowser/android-car-launcher/total?style=flat-square" alt="Total Downloads" />
+    <img src="https://img.shields.io/badge/APK%20Size-265%20KB-22D3EE?style=flat-square" alt="APK Size 265 KB" />
+    <img src="https://img.shields.io/badge/Pure%20Java%20%2B%20XML-Zero%20Libraries-ED8B00?style=flat-square" alt="Pure Java + XML" />
+    <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
+  </p>
+
+  <img src="screenshots/screenshot_4.jpg" alt="GB Car Launcher Dark Mode" width="92%" />
+</div>
+
+<br />
+
+Most aftermarket Android car stereos come with cluttered, laggy home screens and bloated widgets that eat RAM. **GB Car Launcher** is written in pure Java and XML with zero external libraries—keeping the APK under **300 KB** and memory usage ultra-low so it feels instant on 1280×720 headunits. And if you ever want your old home screen back, simply uninstalling it restores your original launcher.
 
 <p align="center">
-  Ultra-lightweight, native Android Car Launcher built in pure Java + XML for 1280×720 landscape Android headunits.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Android-12%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 12+" />
-  <img src="https://img.shields.io/badge/Stack-Pure%20Java%20%2B%20XML-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Pure Java + XML" />
-  <img src="https://img.shields.io/badge/APK%20Size-%3C500%20KB-22D3EE?style=for-the-badge" alt="APK Size <500 KB" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" />
-</p>
-
-<p align="center">
-  <a href="https://github.com/gyanbrowser/android-car-launcher/releases/latest">
-    <img src="https://img.shields.io/badge/Download%20Latest%20APK-GitHub%20Releases-E5252A?style=for-the-badge&logo=github&logoColor=white" alt="Download Latest APK" />
-  </a>
+  <strong>On this page:</strong>
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#if-something-doesnt-work">If something doesn't work</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#build-it-yourself">Build it yourself</a> ·
+  <a href="#support">Support</a>
 </p>
 
 ---
@@ -27,50 +45,118 @@
 
 <table>
   <tr>
-    <td><img src="screenshots/screenshot_4.jpg" alt="GB Car Launcher Dark Mode" width="100%" /></td>
-    <td><img src="screenshots/screenshot_3.jpg" alt="GB Car Launcher Light Mode" width="100%" /></td>
+    <td width="50%" align="center">
+      <img src="screenshots/screenshot_4.jpg" alt="Dark Mode" width="100%" />
+      <sub><strong>Dark Mode</strong> — Deep charcoal UI with glowing red speedometer arc</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/screenshot_3.jpg" alt="Light Mode" width="100%" />
+      <sub><strong>High-Contrast Light Mode</strong> — Built for daytime windshield glare</sub>
+    </td>
   </tr>
   <tr>
-    <td><img src="screenshots/screenshot_2.jpg" alt="GB Car Launcher Kids Lock Mode" width="100%" /></td>
-    <td><img src="screenshots/screenshot_1.jpg" alt="GB Car Launcher Settings" width="100%" /></td>
+    <td width="50%" align="center">
+      <img src="screenshots/screenshot_2.jpg" alt="Kids Lock Mode" width="100%" />
+      <sub><strong>Kids Lock Mode</strong> — Interactive mascot &amp; 3s hold-to-unlock</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/screenshot_1.jpg" alt="Headunit Settings" width="100%" />
+      <sub><strong>Settings</strong> — Speed limit, fuel, dock shortcuts &amp; MCU volume mode</sub>
+    </td>
   </tr>
 </table>
 
 ---
 
-## Key Features
+## Features
 
-- **GPS Analog Speedometer & Overspeed Alert**: Custom hardware-accelerated `Canvas` speedometer (`0–180 km/h`) with glowing red neon arc, digital speed readout, configurable speed limit (`LIMIT 80` pill + glow), and auto-pausing trip distance/duration timer.
-- **Vertical Now Playing with Album Art**: Powered by `NotificationListenerService` + `MediaSessionManager` to display song title, artist, full-height rounded album artwork, live progress, and large Previous / Play-Pause / Next controls for any music app.
-- **Fuel & Mileage Tracker**: Live remaining range (`km left`) that auto-subtracts GPS trip distance, `+ Fuel` quick-add popup (litres + odometer), and calculated `km/L` average.
-- **PUC & Service Reminders**: Configurable expiry dates with automatic green/amber/red status badges within 15 days of expiry.
-- **Top Status Bar**: Live 12-hour clock, date, Open-Meteo GPS weather (with 30-minute cache & manual fallback coordinates), GPS compass bearing, and car battery voltage (with automatic fallback to Brightness %, Trip km, or Free RAM MB on headunits).
-- **Auto-Hide System Bar (Immersive Sticky Mode)**: Full-screen sticky immersive mode across all screens, plus a **Compact Top Bar** option for headunits with persistent MCU bars.
-- **Light / Dark / Auto Theme**: Instant theme switching with sunset-aware Auto mode and high-contrast Light Mode for daytime glare.
-- **Kids Lock Mode**: 1-tap lock overlay with an interactive Canvas-drawn smiling mini car mascot, touch-blocking protection, and a child-proof 3-second hold-to-unlock ring.
-- **Hardware Volume & Mute Support**: Configurable Volume Control Mode (`Auto`, `Standard Android Audio`, or `Hardware Volume Keys`) for Chinese Android headunits.
-
----
-
-## Installation & Permissions
-
-1. Download the latest APK from [GitHub Releases](https://github.com/gyanbrowser/android-car-launcher/releases/latest) and install it on your Android car stereo.
-2. **Location Permission**: Grant `Allow all the time` or `While using the app` for GPS speed, compass direction, trip tracking, and local weather.
-3. **Notification Access**: Open **Settings → Notification Access** inside the launcher and enable **GB Car Launcher** so the Now Playing card can read media metadata and control playback.
-4. **Default Home Launcher**: Open **Settings → Set as Default Home Launcher** and select **GB Car Launcher** as your Home app.
+| Feature | What it does |
+| --- | --- |
+| **Speedometer & Overspeed** | Custom `Canvas` `0–180 km/h` GPS dial with trailing neon arc, digital readout, `LIMIT 80` alert, and auto-pausing trip timer (`Xh Ym`). |
+| **Now Playing** | Vertical album-art card with bottom gradient, progress bar, and large Previous / Play-Pause / Next buttons for Spotify, YouTube Music, Auxio, Metrolist, and BT audio. |
+| **Chinese Headunit Volume Fix** | Dedicated `-`, large red `MUTE`, and `+` row with selectable **Auto**, **Standard Android Audio**, or **Hardware Volume Keys** mode + volume-restore on unmute. |
+| **Day / Night Auto Theme** | 1-tap Dark, High-Contrast Light, and sunset-aware Auto mode synced across Home, Settings, and All Apps. |
+| **Kids Lock** | 1-tap full-screen touch-blocking overlay with an interactive Canvas-drawn mini car mascot and a child-proof **Hold 3s to Unlock** ring. |
+| **Auto-Hide System Bar** | Sticky immersive mode across all screens, plus a **Compact Top Bar** toggle for headunits with persistent MCU bars. |
+| **Fuel & Mileage** | Tracks remaining range (`km left`), auto-subtracts GPS trip distance, logs refuels (`+ Fuel`), and calculates `km/L` average. |
+| **PUC & Service** | Configurable expiry dates with automatic green, amber (within 15 days), and red (due/expired) status badges. |
+| **Top Status Pill** | Live 12h clock, Open-Meteo GPS weather (30-min cache + manual lat/lon fallback), GPS compass, and car voltage (or Brightness % / Trip km / Free RAM). |
 
 ---
 
-## Build Locally
+## Install
+
+1. **Download the APK** from the [Latest Release](https://github.com/gyanbrowser/android-car-launcher/releases/latest) page.
+2. **Install** the APK on your Android car stereo (allow installing unknown apps from your file manager or browser if prompted).
+3. **Grant Permissions:**
+   - **Location:** Allow for GPS speed, compass, trip tracking, and local weather.
+   - **Notification Access:** Open **Settings → Notification Access** inside the launcher and enable **GB Car Launcher** so Now Playing can read song info and control playback.
+   - **Default Home Launcher:** Open **Settings → Set as Default Home Launcher** and choose **GB Car Launcher**.
+
+---
+
+## If something doesn't work
+
+### Android 13+ "Restricted settings" blocks Notification Access
+On Android 13 and newer, sideloaded APKs show *"Restricted setting"* when you try to enable Notification Access:
+1. Open Android **Settings → Apps → GB Car Launcher**.
+2. Tap the **⋮** menu in the top-right corner and select **Allow restricted settings**.
+3. Return to **Notification Access** and enable **GB Car Launcher**.
+
+### Stubborn Chinese headunits (ADB fallback)
+Some aftermarket headunit ROMs hide the Default Home or Notification Listener toggles. Connect via ADB (`adb connect <headunit-ip>:5555`) and run:
+
+```bash
+# Grant Notification Access for Now Playing
+adb shell cmd notification allow_listener com.gyanbrowser.carlauncher/com.gyanbrowser.carlauncher.MediaNotificationListener
+
+# Set GB Car Launcher as the default Home app
+adb shell cmd package set-home-activity com.gyanbrowser.carlauncher/.MainActivity
+```
+
+### Volume / Mute buttons don't change headunit volume
+Open **Settings → Volume Control Mode** inside GB Car Launcher and switch between:
+- **Auto (Standard + Hardware Key)** *(default)*
+- **Standard Android Audio**
+- **Hardware Volume Keys**
+
+> **Note:** On some Chinese headunits, built-in **FM Radio** and **AUX** apps route audio directly through the MCU chip and bypass Android's `STREAM_MUSIC` mixer.
+
+### How to revert to your original launcher
+Simply uninstall **GB Car Launcher** from Android **Settings → Apps**—your stock car launcher will immediately take over again.
+
+---
+
+## Privacy
+
+GB Car Launcher has **zero ads, zero analytics, zero accounts, and zero background tracking**. GPS and Notification Access are processed locally on your device, and coordinates are only sent to [Open-Meteo](https://open-meteo.com/) when fetching weather. Read the full plain-English [PRIVACY.md](PRIVACY.md).
+
+---
+
+## Build it yourself
+
+**Requirements:**
+- JDK 17+
+- Android SDK (`compileSdk 36`, `minSdk 26`, `targetSdk 34`)
 
 ```bash
 ./gradlew assembleDebug
-```
+# Output: app/build/outputs/apk/debug/app-debug.apk
 
-The debug APK will be generated at `app/build/outputs/apk/debug/app-debug.apk`.
+./gradlew assembleRelease
+# Output: app/build/outputs/apk/release/app-release-unsigned.apk
+```
 
 ---
 
-## License
+## Credits & Disclaimer
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+- Weather data powered by [Open-Meteo.com](https://open-meteo.com/).
+- **Safety Disclaimer:** GPS speed and mileage estimates are for informational convenience only and may lag or vary depending on satellite reception. Always obey local traffic laws and keep your eyes on the road.
+
+---
+
+## Support
+
+- **YouTube:** Subscribe to [Gyan Browser (@gyanbrowseryt)](https://youtube.com/@gyanbrowseryt) for setup walkthroughs, headunit tests, and updates.
+- **Feedback & Bugs:** Found a bug or quirk on your headunit? Star the repo and [open an Issue](https://github.com/gyanbrowser/android-car-launcher/issues) with your **headunit model** and **Android version**.
