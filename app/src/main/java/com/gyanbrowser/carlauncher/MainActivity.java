@@ -363,9 +363,19 @@ public class MainActivity extends Activity implements LocationListener,
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             activeMapSlot = desiredSlot;
         }
-        if (lastLocation != null) {
-            hybridMapView.updateLocation(lastLocation.getLatitude(), lastLocation.getLongitude(),
-                    currentSpeedKmh, lastLocation.getBearing());
+        hybridMapView.setLocationPermissionGranted(hasLocationPermission());
+        seedMapLocation();
+    }
+
+    private void seedMapLocation() {
+        if (hybridMapView == null) return;
+        Location seed = lastLocation != null ? lastLocation : getBestLastKnownLocation();
+        if (seed != null) {
+            lastLocation = seed;
+            hybridMapView.updateLocation(seed.getLatitude(), seed.getLongitude(),
+                    currentSpeedKmh, seed.getBearing());
+        } else {
+            hybridMapView.updateLocation(prefs.getLastGpsLat(), prefs.getLastGpsLon(), 0f, 0f);
         }
     }
 
@@ -702,49 +712,73 @@ public class MainActivity extends Activity implements LocationListener,
     }
 
     // Location & Weather
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
     private void requestLocationUpdates() {
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasLocationPermission()) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
-            // Still fetch weather with saved manual lat/lon so weather works immediately
+            if (hybridMapView != null) {
+                hybridMapView.setLocationPermissionGranted(false);
+                seedMapLocation();
+            }
             uiHandler.postDelayed(weatherFallbackRunnable, 5000L);
             return;
         }
-        try {
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 0f, this);
-            }
-            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 0f, this);
-            }
 
-            Location best = getBestLastKnownLocation();
-            if (best != null) {
-                lastLocation = best;
-                fetchWeather(best.getLatitude(), best.getLongitude(), false, false);
-            } else {
-                uiHandler.removeCallbacks(weatherFallbackRunnable);
-                uiHandler.postDelayed(weatherFallbackRunnable, 5000L);
-            }
-        } catch (SecurityException ignored) {
-            uiHandler.postDelayed(weatherFallbackRunnable, 5000L);
+        if (hybridMapView != null) {
+            hybridMapView.setLocationPermissionGranted(true);
         }
-    }
 
-    private Location getBestLastKnownLocation() {
         String[] providers = {
                 LocationManager.GPS_PROVIDER,
                 LocationManager.NETWORK_PROVIDER,
                 LocationManager.PASSIVE_PROVIDER
         };
-        Location best = null;
-        for (String p : providers) {
+        for (String provider : providers) {
             try {
-                Location l = locationManager.getLastKnownLocation(p);
-                if (l != null && (best == null || l.getTime() > best.getTime())) {
-                    best = l;
+                if (locationManager.isProviderEnabled(provider)) {
+                    locationManager.requestLocationUpdates(provider, 2000L, 0f, this);
                 }
             } catch (SecurityException | IllegalArgumentException ignored) {
             }
+        }
+
+        Location best = getBestLastKnownLocation();
+        if (best != null) {
+            lastLocation = best;
+            prefs.saveLastGpsLatLon(best.getLatitude(), best.getLongitude());
+            if (hybridMapView != null) {
+                hybridMapView.updateLocation(best.getLatitude(), best.getLongitude(),
+                        best.hasSpeed() ? best.getSpeed() * 3.6f : 0f, best.getBearing());
+            }
+            fetchWeather(best.getLatitude(), best.getLongitude(), false, false);
+        } else {
+            if (hybridMapView != null) {
+                seedMapLocation();
+            }
+            uiHandler.removeCallbacks(weatherFallbackRunnable);
+            uiHandler.postDelayed(weatherFallbackRunnable, 5000L);
+        }
+    }
+
+    private Location getBestLastKnownLocation() {
+        if (!hasLocationPermission()) return null;
+        Location best = null;
+        try {
+            java.util.List<String> providers = locationManager.getProviders(true);
+            for (String p : providers) {
+                try {
+                    Location l = locationManager.getLastKnownLocation(p);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) {
+                        best = l;
+                    }
+                } catch (SecurityException | IllegalArgumentException ignored) {
+                }
+            }
+        } catch (Exception ignored) {
         }
         return best;
     }
@@ -784,6 +818,15 @@ public class MainActivity extends Activity implements LocationListener,
 
     @Override
     public void onLocationChanged(Location location) {
+        if (location == null) return;
+        // Prefer GPS_PROVIDER when we have a fresh GPS fix (< 5s old)
+        if (lastLocation != null
+                && LocationManager.GPS_PROVIDER.equals(lastLocation.getProvider())
+                && !LocationManager.GPS_PROVIDER.equals(location.getProvider())
+                && (System.currentTimeMillis() - lastLocation.getTime()) < 5000L) {
+            return;
+        }
+
         uiHandler.removeCallbacks(weatherFallbackRunnable);
         float speedKmh = location.hasSpeed() ? (location.getSpeed() * 3.6f) : 0f;
         if (speedKmh < 1.5f) speedKmh = 0f;
@@ -804,6 +847,7 @@ public class MainActivity extends Activity implements LocationListener,
             }
         }
         lastLocation = location;
+        prefs.saveLastGpsLatLon(location.getLatitude(), location.getLongitude());
         if (hybridMapView != null) {
             hybridMapView.updateLocation(location.getLatitude(), location.getLongitude(),
                     speedKmh, location.getBearing());

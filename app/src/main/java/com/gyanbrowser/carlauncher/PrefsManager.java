@@ -282,6 +282,23 @@ public class PrefsManager {
                 .apply();
     }
 
+    public void saveLastGpsLatLon(double lat, double lon) {
+        prefs.edit()
+                .putLong("last_gps_lat", Double.doubleToLongBits(lat))
+                .putLong("last_gps_lon", Double.doubleToLongBits(lon))
+                .apply();
+    }
+
+    public double getLastGpsLat() {
+        if (!prefs.contains("last_gps_lat")) return getManualLat();
+        return Double.longBitsToDouble(prefs.getLong("last_gps_lat", Double.doubleToLongBits(DEFAULT_LAT)));
+    }
+
+    public double getLastGpsLon() {
+        if (!prefs.contains("last_gps_lon")) return getManualLon();
+        return Double.longBitsToDouble(prefs.getLong("last_gps_lon", Double.doubleToLongBits(DEFAULT_LON)));
+    }
+
     // 3rd Top-Pill Slot Fallback Mode
     public int getPillSlotMode() {
         return prefs.getInt("pill_slot_mode", PILL_SLOT_BRIGHTNESS);

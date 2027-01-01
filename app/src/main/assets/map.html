@@ -46,6 +46,7 @@
   var isDark = true;
   var isOnline = true;
   var hasGps = false;
+  var hasPermission = true;
   var followGps = true;
 
   var carLat = 30.3398, carLon = 76.3869, carBearing = 0;
@@ -123,7 +124,10 @@
   }
 
   function updateStatus() {
-    if (!isOnline || tileErrors > 4) {
+    if (!hasPermission) {
+      statusEl.textContent = 'Location permission needed';
+      statusEl.style.display = 'block';
+    } else if (!isOnline || tileErrors > 4) {
       statusEl.textContent = hasGps ? 'Offline — GPS active' : 'Offline — Waiting for GPS...';
       statusEl.style.display = 'block';
     } else if (!hasGps) {
@@ -218,6 +222,7 @@
   tileCanvas.addEventListener('touchend', function() { dragging = false; }, { passive: true });
 
   window.updateLocation = function(lat, lon, speed, bearing) {
+    if (isNaN(lat) || isNaN(lon)) return;
     hasGps = true;
     carLat = lat;
     carLon = lon;
@@ -228,6 +233,11 @@
     }
     updateStatus();
     draw();
+  };
+
+  window.setPermissionGranted = function(granted) {
+    hasPermission = !!granted;
+    updateStatus();
   };
 
   window.setTheme = function(dark) {

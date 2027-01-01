@@ -35,6 +35,7 @@ public class HybridMapCardView extends FrameLayout {
     private boolean pageLoaded = false;
     private boolean pendingDark = true;
     private boolean pendingOnline = true;
+    private boolean pendingPermissionGranted = true;
     private boolean hasPendingLoc = false;
     private double pendingLat, pendingLon;
     private float pendingSpeed, pendingBearing;
@@ -74,6 +75,7 @@ public class HybridMapCardView extends FrameLayout {
                 pageLoaded = true;
                 setTheme(pendingDark);
                 setOnline(pendingOnline);
+                setLocationPermissionGranted(pendingPermissionGranted);
                 if (hasPendingLoc) {
                     updateLocation(pendingLat, pendingLon, pendingSpeed, pendingBearing);
                 }
@@ -147,6 +149,13 @@ public class HybridMapCardView extends FrameLayout {
         pendingOnline = online;
         if (pageLoaded) {
             webView.evaluateJavascript("setOnline(" + online + ")", null);
+        }
+    }
+
+    public void setLocationPermissionGranted(boolean granted) {
+        pendingPermissionGranted = granted;
+        if (pageLoaded) {
+            webView.evaluateJavascript("setPermissionGranted(" + granted + ")", null);
         }
     }
 
