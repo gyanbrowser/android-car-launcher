@@ -18,6 +18,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class HybridMapCardView extends FrameLayout {
@@ -62,6 +66,7 @@ public class HybridMapCardView extends FrameLayout {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(false);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setUserAgentString("GBCarLauncher/1.5 (Android; https://github.com/gyanbrowser/android-car-launcher)");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -74,13 +79,27 @@ public class HybridMapCardView extends FrameLayout {
                 }
             }
         });
-        webView.loadUrl("file:///android_asset/map.html");
+        String html = readAssetHtml(context, "map.html");
+        webView.loadDataWithBaseURL("https://gyanbrowser.github.io/", html, "text/html", "UTF-8", null);
 
         btnRecenter.setOnClickListener(v -> {
             if (pageLoaded) webView.evaluateJavascript("recenter()", null);
         });
 
         btnOpenGmaps.setOnClickListener(v -> openGoogleMaps(context));
+    }
+
+    private String readAssetHtml(Context context, String fileName) {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = context.getAssets().open(fileName);
+             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+        } catch (Exception ignored) {
+        }
+        return sb.toString();
     }
 
     private void openGoogleMaps(Context context) {

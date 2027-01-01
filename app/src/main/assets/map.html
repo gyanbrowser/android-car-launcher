@@ -8,23 +8,35 @@
     margin: 0; padding: 0; width: 100%; height: 100%;
     overflow: hidden; background: #141822; font-family: sans-serif;
   }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas {
+    position: absolute; top: 0; left: 0;
+    display: block; width: 100%; height: 100%;
+  }
+  #tileCanvas.dark {
+    filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(92%);
+  }
+  #markerCanvas {
+    pointer-events: none;
+  }
   #statusBanner {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     background: rgba(13, 16, 23, 0.85); color: #E2E8F0;
     padding: 10px 18px; border-radius: 20px; border: 1px solid #334155;
     font-size: 13px; font-weight: 600; pointer-events: none; display: none;
-    text-align: center;
+    text-align: center; z-index: 10;
   }
 </style>
 </head>
 <body>
-<canvas id="mapCanvas"></canvas>
+<canvas id="tileCanvas" class="dark"></canvas>
+<canvas id="markerCanvas"></canvas>
 <div id="statusBanner">Waiting for GPS signal...</div>
 <script>
 (function() {
-  var canvas = document.getElementById('mapCanvas');
-  var ctx = canvas.getContext('2d');
+  var tileCanvas = document.getElementById('tileCanvas');
+  var tileCtx = tileCanvas.getContext('2d');
+  var markerCanvas = document.getElementById('markerCanvas');
+  var markerCtx = markerCanvas.getContext('2d');
   var statusEl = document.getElementById('statusBanner');
 
   var ZOOM = 16;
@@ -44,9 +56,14 @@
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    var h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    tileCanvas.width = w;
+    tileCanvas.height = h;
+    markerCanvas.width = w;
+    markerCanvas.height = h;
+    tileCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    markerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     draw();
   }
   window.addEventListener('resize', resize);
@@ -72,27 +89,29 @@
     tx = ((tx % maxT) + maxT) % maxT;
     if (ty < 0 || ty >= maxT) return null;
 
-    var themeKey = isDark ? 'd' : 'l';
-    var key = themeKey + '_' + ZOOM + '_' + tx + '_' + ty;
+    var key = ZOOM + '_' + tx + '_' + ty;
     if (tileCache[key]) return tileCache[key];
 
     if (!isOnline) return null;
 
     var img = new Image();
-    img.crossOrigin = 'anonymous';
-    var url = isDark
-      ? 'https://a.basemaps.cartocdn.com/dark_all/' + ZOOM + '/' + tx + '/' + ty + '.png'
-      : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/' + ZOOM + '/' + tx + '/' + ty + '.png';
+    img._triedFallback = false;
     img.onload = function() {
       tileErrors = 0;
       updateStatus();
       draw();
     };
     img.onerror = function() {
-      tileErrors++;
-      updateStatus();
+      if (!img._triedFallback) {
+        img._triedFallback = true;
+        img.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'
+          + ZOOM + '/' + ty + '/' + tx;
+      } else {
+        tileErrors++;
+        updateStatus();
+      }
     };
-    img.src = url;
+    img.src = 'https://tile.openstreetmap.org/' + ZOOM + '/' + tx + '/' + ty + '.png';
 
     tileCache[key] = img;
     tileKeys.push(key);
@@ -120,8 +139,9 @@
     var h = window.innerHeight;
     if (w <= 0 || h <= 0) return;
 
-    ctx.fillStyle = isDark ? '#141822' : '#E2E8F0';
-    ctx.fillRect(0, 0, w, h);
+    // 1. Tile layer (filtered in Dark Mode)
+    tileCtx.fillStyle = '#E2E8F0';
+    tileCtx.fillRect(0, 0, w, h);
 
     var centerX = lonToX(viewLon, ZOOM);
     var centerY = latToY(viewLat, ZOOM);
@@ -137,43 +157,42 @@
       for (var ty = startTy; ty <= endTy; ty++) {
         var img = getTile(tx, ty);
         if (img && img.complete && img.naturalWidth > 0) {
-          ctx.drawImage(img, tx * TILE_SIZE - topLeftX, ty * TILE_SIZE - topLeftY, TILE_SIZE, TILE_SIZE);
+          tileCtx.drawImage(img, tx * TILE_SIZE - topLeftX, ty * TILE_SIZE - topLeftY, TILE_SIZE, TILE_SIZE);
         }
       }
     }
 
-    // Draw car marker
+    // 2. Unfiltered overlay layer for bright red car marker
+    markerCtx.clearRect(0, 0, w, h);
     var mx = lonToX(carLon, ZOOM) - topLeftX;
     var my = latToY(carLat, ZOOM) - topLeftY;
-    ctx.save();
-    ctx.translate(mx, my);
-    ctx.rotate((carBearing * Math.PI) / 180);
+    markerCtx.save();
+    markerCtx.translate(mx, my);
+    markerCtx.rotate((carBearing * Math.PI) / 180);
 
-    // Outer glow circle
-    ctx.beginPath();
-    ctx.arc(0, 0, 18, 0, Math.PI * 2);
-    ctx.fillStyle = isDark ? 'rgba(34, 211, 238, 0.22)' : 'rgba(229, 37, 42, 0.20)';
-    ctx.fill();
+    markerCtx.beginPath();
+    markerCtx.arc(0, 0, 18, 0, Math.PI * 2);
+    markerCtx.fillStyle = isDark ? 'rgba(34, 211, 238, 0.24)' : 'rgba(229, 37, 42, 0.22)';
+    markerCtx.fill();
 
-    // Crisp directional arrow
-    ctx.beginPath();
-    ctx.moveTo(0, -13);
-    ctx.lineTo(10, 11);
-    ctx.lineTo(0, 6);
-    ctx.lineTo(-10, 11);
-    ctx.closePath();
-    ctx.fillStyle = '#E5252A';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.stroke();
+    markerCtx.beginPath();
+    markerCtx.moveTo(0, -13);
+    markerCtx.lineTo(10, 11);
+    markerCtx.lineTo(0, 6);
+    markerCtx.lineTo(-10, 11);
+    markerCtx.closePath();
+    markerCtx.fillStyle = '#E5252A';
+    markerCtx.fill();
+    markerCtx.lineWidth = 2;
+    markerCtx.strokeStyle = '#FFFFFF';
+    markerCtx.stroke();
 
-    ctx.restore();
+    markerCtx.restore();
   }
 
   // Touch drag to pan
   var dragging = false, lastX = 0, lastY = 0;
-  canvas.addEventListener('touchstart', function(e) {
+  tileCanvas.addEventListener('touchstart', function(e) {
     if (e.touches.length === 1) {
       dragging = true;
       followGps = false;
@@ -182,7 +201,7 @@
     }
   }, { passive: true });
 
-  canvas.addEventListener('touchmove', function(e) {
+  tileCanvas.addEventListener('touchmove', function(e) {
     if (!dragging || e.touches.length !== 1) return;
     var dx = e.touches[0].clientX - lastX;
     var dy = e.touches[0].clientY - lastY;
@@ -196,7 +215,7 @@
     draw();
   }, { passive: true });
 
-  canvas.addEventListener('touchend', function() { dragging = false; }, { passive: true });
+  tileCanvas.addEventListener('touchend', function() { dragging = false; }, { passive: true });
 
   window.updateLocation = function(lat, lon, speed, bearing) {
     hasGps = true;
@@ -212,11 +231,10 @@
   };
 
   window.setTheme = function(dark) {
-    if (isDark !== !!dark) {
-      isDark = !!dark;
-      document.body.style.background = isDark ? '#141822' : '#E2E8F0';
-      draw();
-    }
+    isDark = !!dark;
+    tileCanvas.className = isDark ? 'dark' : '';
+    document.body.style.background = isDark ? '#141822' : '#E2E8F0';
+    draw();
   };
 
   window.recenter = function() {
