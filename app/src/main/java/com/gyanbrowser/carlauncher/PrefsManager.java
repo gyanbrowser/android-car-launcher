@@ -22,6 +22,9 @@ public class PrefsManager {
     public static final int VOL_MODE_STANDARD = 1;
     public static final int VOL_MODE_HARDWARE = 2;
 
+    public static final int PANEL_DEFAULT = 0;
+    public static final int PANEL_HYBRID_MAP = 1;
+
     public static final double DEFAULT_LAT = 30.3398;
     public static final double DEFAULT_LON = 76.3869;
 
@@ -330,5 +333,34 @@ public class PrefsManager {
 
     public void setSavedPreMuteVolume(int vol) {
         prefs.edit().putInt("saved_pre_mute_vol", vol).apply();
+    }
+
+    // Panel Layout (0 = Default, 1 = Smart Hybrid Map; only one map active at a time)
+    public int getLeftPanelMode() {
+        return prefs.getInt("left_panel_mode", PANEL_DEFAULT);
+    }
+
+    public void setLeftPanelMode(int mode) {
+        SharedPreferences.Editor ed = prefs.edit().putInt("left_panel_mode", mode);
+        if (mode == PANEL_HYBRID_MAP) {
+            ed.putInt("right_panel_mode", PANEL_DEFAULT);
+        }
+        ed.apply();
+    }
+
+    public int getRightPanelMode() {
+        return prefs.getInt("right_panel_mode", PANEL_DEFAULT);
+    }
+
+    public void setRightPanelMode(int mode) {
+        SharedPreferences.Editor ed = prefs.edit().putInt("right_panel_mode", mode);
+        if (mode == PANEL_HYBRID_MAP) {
+            ed.putInt("left_panel_mode", PANEL_DEFAULT);
+        }
+        ed.apply();
+    }
+
+    public boolean isAnyMapEnabled() {
+        return getLeftPanelMode() == PANEL_HYBRID_MAP || getRightPanelMode() == PANEL_HYBRID_MAP;
     }
 }

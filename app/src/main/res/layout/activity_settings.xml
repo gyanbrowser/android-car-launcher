@@ -229,6 +229,35 @@
                     android:text="Volume Control Mode: Auto"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="PANEL LAYOUT"
+                    android:textColor="#8E97AB"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnLeftPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_btn_dark"
+                    android:text="Left Panel: Speedometer (Default)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnRightPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_btn_dark"
+                    android:text="Right Panel: Now Playing (Default)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- Right Column: Dock Shortcuts & System Permissions -->

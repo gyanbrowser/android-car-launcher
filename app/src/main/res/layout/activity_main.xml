@@ -201,13 +201,18 @@
         android:layout_weight="1"
         android:orientation="horizontal">
 
-        <!-- LEFT CARD: SPEEDOMETER & CAR STATUS -->
-        <LinearLayout
-            android:id="@+id/leftCard"
+        <!-- LEFT SLOT: SPEEDOMETER & CAR STATUS OR SMART HYBRID MAP -->
+        <FrameLayout
+            android:id="@+id/leftSlotContainer"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="12dp"
-            android:layout_weight="0.49"
+            android:layout_weight="0.49">
+
+        <LinearLayout
+            android:id="@+id/leftCard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:background="@drawable/bg_card_dark"
             android:orientation="vertical"
             android:padding="14dp">
@@ -413,20 +418,26 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+        </FrameLayout>
 
-        <!-- RIGHT COLUMN: NOW PLAYING + VOLUME -->
+        <!-- RIGHT COLUMN: NOW PLAYING (OR SMART HYBRID MAP) + VOLUME -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.51"
             android:orientation="vertical">
 
+            <FrameLayout
+                android:id="@+id/rightSlotContainer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
             <!-- NOW PLAYING CARD (Redesigned per nowplaying_design.png) -->
             <LinearLayout
                 android:id="@+id/rightCard"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="match_parent"
                 android:background="@drawable/bg_card_dark"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -591,6 +602,7 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+            </FrameLayout>
 
             <!-- BOTTOM-RIGHT VOLUME ROW -->
             <LinearLayout

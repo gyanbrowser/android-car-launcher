@@ -73,6 +73,7 @@ Most aftermarket Android car stereos come with cluttered, laggy home screens and
 | Feature | What it does |
 | --- | --- |
 | **Speedometer & Overspeed** | Custom `Canvas` `0–180 km/h` GPS dial with trailing neon arc, digital readout, `LIMIT 80` alert, and auto-pausing trip timer (`Xh Ym`). |
+| **Smart Hybrid Map Panel (Optional)** | Opt-in live tile map (`CartoDB Dark Matter` / `Voyager`) for the Left or Right panel with GPS car marker, Google Maps turn-by-turn notification banner, Recenter, and Google Maps shortcut. Off by default to preserve RAM on slow headunits. |
 | **Now Playing** | Vertical album-art card with bottom gradient, progress bar, and large Previous / Play-Pause / Next buttons for Spotify, YouTube Music, Auxio, Metrolist, and BT audio. |
 | **Chinese Headunit Volume Fix** | Dedicated `-`, large red `MUTE`, and `+` row with selectable **Auto**, **Standard Android Audio**, or **Hardware Volume Keys** mode + volume-restore on unmute. |
 | **Day / Night Auto Theme** | 1-tap Dark, High-Contrast Light, and sunset-aware Auto mode synced across Home, Settings, and All Apps. |

@@ -45,7 +45,9 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-public class MainActivity extends Activity implements LocationListener, MediaNotificationListener.MediaUpdateListener {
+public class MainActivity extends Activity implements LocationListener,
+        MediaNotificationListener.MediaUpdateListener,
+        MediaNotificationListener.NavUpdateListener {
 
     private static final int REQ_LOCATION = 101;
 
@@ -58,7 +60,9 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
     private LinearLayout rootLayout, llTimeDate, centerPill, leftCard, rightCard, btnThemeToggle;
     private LinearLayout btnParkingTimer, btnPucService, btnMute;
     private LinearLayout dockMaps, dockMusic, dockBluetooth, dockRadio, dockSettings, dockAllApps;
-    private FrameLayout albumArtContainer, kidsLockOverlay;
+    private FrameLayout leftSlotContainer, rightSlotContainer, albumArtContainer, kidsLockOverlay;
+    private HybridMapCardView hybridMapView;
+    private int activeMapSlot = 0; // 0=none, 1=left, 2=right
     private TextView tvTime, tvDate, tvWeather, tvCompass, tvVoltage, tvThemeLabel, tvKidsLockPill;
     private TextView tvSpeedHeader, tvFuelLeft, btnAddFuel, tvAvgMileage, tvAvgLabel, tvParkingTimer, tvPucStatus;
     private TextView tvNowPlayingHeader, tvSongTitle, tvArtist, tvMediaTime, tvMute;
@@ -141,6 +145,8 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
         rootLayout = findViewById(R.id.rootLayout);
         llTimeDate = findViewById(R.id.llTimeDate);
         centerPill = findViewById(R.id.centerPill);
+        leftSlotContainer = findViewById(R.id.leftSlotContainer);
+        rightSlotContainer = findViewById(R.id.rightSlotContainer);
         leftCard = findViewById(R.id.leftCard);
         rightCard = findViewById(R.id.rightCard);
         btnThemeToggle = findViewById(R.id.btnThemeToggle);
@@ -296,6 +302,8 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
         SystemUiHelper.applyImmersive(this, prefs.isAutoHideSystemBar());
         registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         MediaNotificationListener.registerListener(this, this);
+        MediaNotificationListener.registerNavListener(this);
+        syncPanelLayout();
         refreshAllUI();
         applyTheme();
         uiHandler.removeCallbacks(tickerRunnable);
@@ -310,7 +318,55 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
         } catch (Exception ignored) {
         }
         MediaNotificationListener.unregisterListener();
+        MediaNotificationListener.unregisterNavListener();
         uiHandler.removeCallbacks(tickerRunnable);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (hybridMapView != null) {
+            hybridMapView.destroyMap();
+            hybridMapView = null;
+        }
+    }
+
+    private void syncPanelLayout() {
+        boolean leftMap = prefs.getLeftPanelMode() == PrefsManager.PANEL_HYBRID_MAP;
+        boolean rightMap = !leftMap && prefs.getRightPanelMode() == PrefsManager.PANEL_HYBRID_MAP;
+        int desiredSlot = leftMap ? 1 : (rightMap ? 2 : 0);
+
+        leftCard.setVisibility(leftMap ? View.GONE : View.VISIBLE);
+        rightCard.setVisibility(rightMap ? View.GONE : View.VISIBLE);
+
+        if (desiredSlot == 0) {
+            if (hybridMapView != null) {
+                if (hybridMapView.getParent() instanceof FrameLayout) {
+                    ((FrameLayout) hybridMapView.getParent()).removeView(hybridMapView);
+                }
+                hybridMapView.destroyMap();
+                hybridMapView = null;
+            }
+            activeMapSlot = 0;
+            return;
+        }
+
+        if (hybridMapView == null) {
+            hybridMapView = new HybridMapCardView(this);
+        }
+        if (activeMapSlot != desiredSlot) {
+            if (hybridMapView.getParent() instanceof FrameLayout) {
+                ((FrameLayout) hybridMapView.getParent()).removeView(hybridMapView);
+            }
+            FrameLayout target = (desiredSlot == 1) ? leftSlotContainer : rightSlotContainer;
+            target.addView(hybridMapView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            activeMapSlot = desiredSlot;
+        }
+        if (lastLocation != null) {
+            hybridMapView.updateLocation(lastLocation.getLatitude(), lastLocation.getLongitude(),
+                    currentSpeedKmh, lastLocation.getBearing());
+        }
     }
 
     @Override
@@ -457,12 +513,17 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
 
     private void updateConnectivityIcons() {
         boolean wifiConnected = false;
+        boolean hasInternet = false;
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
             NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
             wifiConnected = caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+            hasInternet = caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
         }
         ivWifi.setAlpha(wifiConnected ? 1.0f : 0.35f);
+        if (hybridMapView != null) {
+            hybridMapView.setOnline(hasInternet);
+        }
 
         boolean btOn = false;
         try {
@@ -620,6 +681,9 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
         ivDockAllApps.setColorFilter(dockText);
 
         speedometerView.setDarkMode(dark);
+        if (hybridMapView != null) {
+            hybridMapView.setTheme(dark);
+        }
         updateVoltageOrFallback();
     }
 
@@ -740,7 +804,20 @@ public class MainActivity extends Activity implements LocationListener, MediaNot
             }
         }
         lastLocation = location;
+        if (hybridMapView != null) {
+            hybridMapView.updateLocation(location.getLatitude(), location.getLongitude(),
+                    speedKmh, location.getBearing());
+        }
         fetchWeather(location.getLatitude(), location.getLongitude(), false, false);
+    }
+
+    @Override
+    public void onNavigationChanged(MediaNotificationListener.NavInfo info) {
+        uiHandler.post(() -> {
+            if (hybridMapView != null) {
+                hybridMapView.updateNavigation(info);
+            }
+        });
     }
 
     @Override public void onStatusChanged(String provider, int status, Bundle extras) {}

@@ -1,12 +1,18 @@
 package com.gyanbrowser.carlauncher;
 
+import android.app.Notification;
 import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
+import android.os.Bundle;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
@@ -20,6 +26,18 @@ public class MediaNotificationListener extends NotificationListenerService {
         void onMediaChanged(MediaInfo info);
     }
 
+    public interface NavUpdateListener {
+        void onNavigationChanged(NavInfo info);
+    }
+
+    public static class NavInfo {
+        public boolean active = false;
+        public String instruction = "";
+        public String distanceOrRoad = "";
+        public String eta = "";
+        public Bitmap icon = null;
+    }
+
     public static class MediaInfo {
         public String title = "No Media Playing";
         public String artist = "Tap to open music app";
@@ -31,6 +49,8 @@ public class MediaNotificationListener extends NotificationListenerService {
     }
 
     private static MediaUpdateListener sListener;
+    private static NavUpdateListener sNavListener;
+    private static NavInfo sLastNavInfo = new NavInfo();
     private static MediaController sActiveController;
     private static MediaSessionManager sSessionManager;
     private static MediaSessionManager.OnActiveSessionsChangedListener sSessionsChangedListener;
@@ -80,6 +100,17 @@ public class MediaNotificationListener extends NotificationListenerService {
 
     public static void unregisterListener() {
         sListener = null;
+    }
+
+    public static void registerNavListener(NavUpdateListener listener) {
+        sNavListener = listener;
+        if (sNavListener != null) {
+            sNavListener.onNavigationChanged(sLastNavInfo);
+        }
+    }
+
+    public static void unregisterNavListener() {
+        sNavListener = null;
     }
 
     private static void pickActiveController(List<MediaController> controllers) {
@@ -193,12 +224,94 @@ public class MediaNotificationListener extends NotificationListenerService {
     }
 
     @Override
+    public void onListenerConnected() {
+        super.onListenerConnected();
+        try {
+            StatusBarNotification[] active = getActiveNotifications();
+            if (active != null) {
+                for (StatusBarNotification sbn : active) {
+                    if ("com.google.android.apps.maps".equals(sbn.getPackageName())) {
+                        handleMapsNotification(sbn);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        // Active session listener handles media updates
+        if (sbn != null && "com.google.android.apps.maps".equals(sbn.getPackageName())) {
+            handleMapsNotification(sbn);
+        }
     }
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
-        // Active session listener handles media updates
+        if (sbn != null && "com.google.android.apps.maps".equals(sbn.getPackageName())) {
+            Notification n = sbn.getNotification();
+            if (n != null && Notification.CATEGORY_NAVIGATION.equals(n.category)) {
+                sLastNavInfo = new NavInfo();
+                if (sNavListener != null) {
+                    sNavListener.onNavigationChanged(sLastNavInfo);
+                }
+            }
+        }
+    }
+
+    private void handleMapsNotification(StatusBarNotification sbn) {
+        Notification n = sbn.getNotification();
+        if (n == null || n.extras == null) return;
+        // Only treat ongoing navigation notifications as turn-by-turn
+        boolean isNav = Notification.CATEGORY_NAVIGATION.equals(n.category)
+                || (n.flags & Notification.FLAG_ONGOING_EVENT) != 0;
+        if (!isNav) return;
+
+        Bundle ex = n.extras;
+        CharSequence titleCs = ex.getCharSequence(Notification.EXTRA_TITLE);
+        CharSequence textCs = ex.getCharSequence(Notification.EXTRA_TEXT);
+        CharSequence subCs = ex.getCharSequence(Notification.EXTRA_SUB_TEXT);
+        CharSequence bigCs = ex.getCharSequence(Notification.EXTRA_BIG_TEXT);
+
+        String title = titleCs != null ? titleCs.toString().trim() : "";
+        String text = textCs != null ? textCs.toString().trim() : "";
+        String sub = subCs != null ? subCs.toString().trim() : "";
+        if (text.isEmpty() && bigCs != null) text = bigCs.toString().trim();
+
+        if (title.isEmpty() && text.isEmpty()) return;
+
+        NavInfo info = new NavInfo();
+        info.active = true;
+        info.instruction = !title.isEmpty() ? title : text;
+        info.distanceOrRoad = !title.isEmpty() ? text : "";
+        info.eta = sub;
+
+        try {
+            Icon largeIcon = n.getLargeIcon();
+            if (largeIcon != null) {
+                Drawable d = largeIcon.loadDrawable(this);
+                info.icon = drawableToBitmap(d);
+            }
+        } catch (Exception ignored) {
+        }
+
+        sLastNavInfo = info;
+        if (sNavListener != null) {
+            sNavListener.onNavigationChanged(info);
+        }
+    }
+
+    private Bitmap drawableToBitmap(Drawable drawable) {
+        if (drawable == null) return null;
+        if (drawable instanceof BitmapDrawable) {
+            return ((BitmapDrawable) drawable).getBitmap();
+        }
+        int w = Math.max(1, drawable.getIntrinsicWidth());
+        int h = Math.max(1, drawable.getIntrinsicHeight());
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        drawable.setBounds(0, 0, c.getWidth(), c.getHeight());
+        drawable.draw(c);
+        return bmp;
     }
 }

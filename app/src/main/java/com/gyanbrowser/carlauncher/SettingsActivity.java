@@ -29,7 +29,7 @@ public class SettingsActivity extends Activity {
     private TextView tvTitleSettings, tvNotifAccessLabel, tvNotifAccessBadge, tvDefaultHomeLabel, tvDefaultHomeBadge;
     private EditText etSpeedLimit, etTankCapacity, etAvgMileage, etFuelLeft, etWeatherLat, etWeatherLon;
     private Button btnBackSettings, btnPickMaps, btnPickMusic, btnPickBluetooth, btnPickRadio, btnPillSlot, btnVolumeMode;
-    private Button btnSetPucService, btnAutoHideBar, btnCompactTopBar, btnKidsLockSound;
+    private Button btnSetPucService, btnAutoHideBar, btnCompactTopBar, btnKidsLockSound, btnLeftPanel, btnRightPanel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +57,8 @@ public class SettingsActivity extends Activity {
         btnPickRadio = findViewById(R.id.btnPickRadio);
         btnPillSlot = findViewById(R.id.btnPillSlot);
         btnVolumeMode = findViewById(R.id.btnVolumeMode);
+        btnLeftPanel = findViewById(R.id.btnLeftPanel);
+        btnRightPanel = findViewById(R.id.btnRightPanel);
         btnSetPucService = findViewById(R.id.btnSetPucService);
 
         btnAutoHideBar = findViewById(R.id.btnAutoHideBar);
@@ -75,10 +77,16 @@ public class SettingsActivity extends Activity {
         findViewById(R.id.btnSaveSettings).setOnClickListener(v -> saveAndExit());
 
         btnSetPucService.setOnClickListener(v -> showPucServicePicker());
-        btnNotifAccess.setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-        btnDefaultHome.setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)));
+        btnNotifAccess.setOnClickListener(v -> {
+            Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        });
+        btnDefaultHome.setOnClickListener(v -> {
+            Intent i = new Intent(Settings.ACTION_HOME_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        });
 
         btnPickMaps.setOnClickListener(v -> pickDockApp("maps", "Maps", btnPickMaps));
         btnPickMusic.setOnClickListener(v -> pickDockApp("music", "Music", btnPickMusic));
@@ -86,6 +94,8 @@ public class SettingsActivity extends Activity {
         btnPickRadio.setOnClickListener(v -> pickDockApp("radio", "Radio", btnPickRadio));
         btnPillSlot.setOnClickListener(v -> pickPillSlot());
         btnVolumeMode.setOnClickListener(v -> pickVolumeMode());
+        btnLeftPanel.setOnClickListener(v -> pickLeftPanel());
+        btnRightPanel.setOnClickListener(v -> pickRightPanel());
 
         btnAutoHideBar.setOnClickListener(v -> {
             boolean next = !prefs.isAutoHideSystemBar();
@@ -208,6 +218,7 @@ public class SettingsActivity extends Activity {
         etWeatherLon.setText(String.valueOf(prefs.getManualLon()));
         updatePillSlotText();
         updateVolumeModeText();
+        updatePanelLayoutTexts();
         updateToggleTexts();
 
         updateDockButtonText(btnPickMaps, "Maps", prefs.getDockPackage("maps", ""));
@@ -236,6 +247,35 @@ public class SettingsActivity extends Activity {
                 .setItems(opts, (d, which) -> {
                     prefs.setPillSlotMode(which);
                     updatePillSlotText();
+                })
+                .show();
+    }
+
+    private void updatePanelLayoutTexts() {
+        boolean leftMap = prefs.getLeftPanelMode() == PrefsManager.PANEL_HYBRID_MAP;
+        boolean rightMap = prefs.getRightPanelMode() == PrefsManager.PANEL_HYBRID_MAP;
+        btnLeftPanel.setText("Left Panel: " + (leftMap ? "Smart Hybrid Map" : "Speedometer (Default)"));
+        btnRightPanel.setText("Right Panel: " + (rightMap ? "Smart Hybrid Map" : "Now Playing (Default)"));
+    }
+
+    private void pickLeftPanel() {
+        String[] opts = {"Speedometer (Default)", "Smart Hybrid Map"};
+        new AlertDialog.Builder(this)
+                .setTitle("Left Panel")
+                .setItems(opts, (d, which) -> {
+                    prefs.setLeftPanelMode(which);
+                    updatePanelLayoutTexts();
+                })
+                .show();
+    }
+
+    private void pickRightPanel() {
+        String[] opts = {"Now Playing (Default)", "Smart Hybrid Map"};
+        new AlertDialog.Builder(this)
+                .setTitle("Right Panel")
+                .setItems(opts, (d, which) -> {
+                    prefs.setRightPanelMode(which);
+                    updatePanelLayoutTexts();
                 })
                 .show();
     }
