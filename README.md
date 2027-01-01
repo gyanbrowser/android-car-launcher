@@ -1,7 +1,7 @@
 <div align="center">
   <img src="app_icon.png" alt="GB Car Launcher" width="96" />
   <h1>GB Car Launcher</h1>
-  <p><strong>A 265 KB native home screen for slow aftermarket Android car stereos. Free. No ads, no accounts.</strong></p>
+  <p><strong>A 279 KB native home screen for slow aftermarket Android car stereos (v1.5). Free. No ads, no accounts.</strong></p>
 
   <p>
     <a href="https://github.com/gyanbrowser/android-car-launcher/releases/latest">
@@ -16,7 +16,7 @@
   <p>
     <img src="https://img.shields.io/github/v/release/gyanbrowser/android-car-launcher?style=flat-square" alt="Latest Release" />
     <img src="https://img.shields.io/github/downloads/gyanbrowser/android-car-launcher/total?style=flat-square" alt="Total Downloads" />
-    <img src="https://img.shields.io/badge/APK%20Size-265%20KB-22D3EE?style=flat-square" alt="APK Size 265 KB" />
+    <img src="https://img.shields.io/badge/APK%20Size-279%20KB-22D3EE?style=flat-square" alt="APK Size 279 KB" />
     <img src="https://img.shields.io/badge/Pure%20Java%20%2B%20XML-Zero%20Libraries-ED8B00?style=flat-square" alt="Pure Java + XML" />
     <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
   </p>
@@ -73,7 +73,7 @@ Most aftermarket Android car stereos come with cluttered, laggy home screens and
 | Feature | What it does |
 | --- | --- |
 | **Speedometer & Overspeed** | Custom `Canvas` `0–180 km/h` GPS dial with trailing neon arc, digital readout, `LIMIT 80` alert, and auto-pausing trip timer (`Xh Ym`). |
-| **Smart Hybrid Map Panel (Optional)** | Opt-in live tile map (`CartoDB Dark Matter` / `Voyager`) for the Left or Right panel with GPS car marker, Google Maps turn-by-turn notification banner, Recenter, and Google Maps shortcut. Off by default to preserve RAM on slow headunits. |
+| **Smart Hybrid Map Panel (Optional)** | Swappable Left or Right panel (lazy-loaded so default mode uses zero extra RAM). Free keyless OpenStreetMap tiles (with Esri fallback), Dark/Light auto theme sync, fast GPS + Network + Passive location lock, live Google Maps Turn-by-Turn navigation banner, Recenter, and Google Maps shortcut. |
 | **Now Playing** | Vertical album-art card with bottom gradient, progress bar, and large Previous / Play-Pause / Next buttons for Spotify, YouTube Music, Auxio, Metrolist, and BT audio. |
 | **Chinese Headunit Volume Fix** | Dedicated `-`, large red `MUTE`, and `+` row with selectable **Auto**, **Standard Android Audio**, or **Hardware Volume Keys** mode + volume-restore on unmute. |
 | **Day / Night Auto Theme** | 1-tap Dark, High-Contrast Light, and sunset-aware Auto mode synced across Home, Settings, and All Apps. |
@@ -153,6 +153,7 @@ GB Car Launcher has **zero ads, zero analytics, zero accounts, and zero backgrou
 ## Credits & Disclaimer
 
 - Weather data powered by [Open-Meteo.com](https://open-meteo.com/).
+- Map tiles powered by OpenStreetMap contributors (with Esri World Street Map fallback).
 - **Safety Disclaimer:** GPS speed and mileage estimates are for informational convenience only and may lag or vary depending on satellite reception. Always obey local traffic laws and keep your eyes on the road.
 
 ---
